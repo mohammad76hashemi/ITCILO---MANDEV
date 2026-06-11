@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI to Support Your Bidding Capacities</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', 'Segoe UI', sans-serif; background: #f5f7fa; color: #1a1a2e; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a6984 0%, #0d3d52 100%);
+    color: white; padding: 48px 64px 36px;
+    display: flex; align-items: center; gap: 32px;
+  }
+  .header-icon { font-size: 3.5em; }
+  .header h1 { font-size: 1.9em; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+  .header p { font-size: 0.9em; opacity: 0.75; margin-top: 8px; font-weight: 300; }
+
+  /* PIPELINE NAV */
+  .pipeline {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 40px;
+    display: flex; overflow-x: auto; gap: 4px;
+  }
+  .pipe-btn {
+    background: none; border: none; color: #64748b;
+    padding: 18px 20px; font-size: 0.82em; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .pipe-btn:hover { color: #1a6984; border-bottom-color: #93c5d4; }
+  .pipe-btn.active { color: #1a6984; border-bottom-color: #1a6984; }
+
+  /* LEGEND */
+  .legend {
+    display: flex; gap: 12px; padding: 14px 64px;
+    background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 14px; border-radius: 20px; font-size: 0.78em; font-weight: 600;
+  }
+  .leg-human { background: #dbeafe; color: #1e40af; }
+  .leg-ai    { background: #dcfce7; color: #166534; }
+  .leg-review{ background: #fef9c3; color: #854d0e; }
+
+  /* CONTENT */
+  .content { padding: 36px 64px 100px; max-width: 1360px; margin: 0 auto; }
+  .stage-panel { display: none; animation: fadeIn 0.3s ease; }
+  .stage-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* STAGE HEADER */
+  .stage-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stage-num {
+    background: #1a6984; color: white;
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3em; font-weight: 800; flex-shrink: 0;
+  }
+  .stage-header h2 { font-size: 1.4em; font-weight: 700; color: #0d3d52; }
+  .stage-header p { font-size: 0.85em; color: #64748b; margin-top: 4px; font-weight: 400; }
+
+  /* COLUMNS */
+  .columns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .col {
+    border-radius: 16px; padding: 24px 26px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+  .col-human  { background: #eff6ff; border: 1.5px solid #bfdbfe; }
+  .col-ai     { background: #f0fdf4; border: 1.5px solid #bbf7d0; }
+  .col-review { background: #fefce8; border: 1.5px solid #fde68a; }
+
+  .col-label {
+    font-size: 0.75em; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
+    padding: 5px 10px; border-radius: 8px; width: fit-content;
+  }
+  .col-human  .col-label { background: #dbeafe; color: #1e40af; }
+  .col-ai     .col-label { background: #dcfce7; color: #166534; }
+  .col-review .col-label { background: #fef9c3; color: #854d0e; }
+
+  .col ul { list-style: none; }
+  .col ul li {
+    padding: 7px 0 7px 16px; position: relative;
+    font-size: 0.88em; line-height: 1.6; color: #334155; border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .col ul li:last-child { border-bottom: none; }
+  .col ul li::before { content: '–'; position: absolute; left: 0; color: #94a3b8; }
+
+  /* COVER */
+  .cover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+  .cover-card {
+    background: white; border: 1.5px solid #e2e8f0; border-radius: 16px;
+    padding: 24px 22px; cursor: pointer; transition: all 0.2s;
+  }
+  .cover-card:hover { border-color: #1a6984; box-shadow: 0 4px 20px rgba(26,105,132,0.12); transform: translateY(-2px); }
+  .cover-card .num { font-size: 2em; font-weight: 800; color: #1a6984; margin-bottom: 8px; }
+  .cover-card h3 { font-size: 0.92em; font-weight: 600; color: #1a1a2e; line-height: 1.5; }
+  .cover-card p { font-size: 0.8em; color: #64748b; margin-top: 8px; line-height: 1.5; }
+  .cover-intro { max-width: 700px; }
+  .cover-intro h2 { font-size: 1.6em; font-weight: 700; color: #0d3d52; margin-bottom: 12px; }
+  .cover-intro p { font-size: 0.95em; color: #475569; line-height: 1.75; }
+
+  /* CONCLUSION */
+  .conclusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+  .takeaway-card {
+    background: white; border-radius: 16px; padding: 24px 26px;
+    border: 1.5px solid #e2e8f0; box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+  }
+  .takeaway-card .icon { font-size: 1.6em; margin-bottom: 10px; }
+  .takeaway-card h4 { font-size: 0.95em; font-weight: 700; color: #0d3d52; margin-bottom: 8px; }
+  .takeaway-card p { font-size: 0.86em; color: #475569; line-height: 1.65; }
+  .takeaway-highlight {
+    background: linear-gradient(135deg, #1a6984, #0d3d52);
+    color: white; border-radius: 16px; padding: 28px 30px;
+    grid-column: span 2;
+  }
+  .takeaway-highlight h4 { font-size: 1em; font-weight: 700; margin-bottom: 8px; }
+  .takeaway-highlight p { font-size: 0.88em; opacity: 0.9; line-height: 1.65; }
+
+  /* NAV BAR */
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; border-top: 1px solid #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 64px; z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    background: #1a6984; color: white; border: none;
+    padding: 10px 28px; border-radius: 10px; font-size: 0.88em;
+    cursor: pointer; font-weight: 600; font-family: 'Inter', sans-serif;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: #0d4a5e; }
+  .nav-btn:disabled { background: #e2e8f0; color: #94a3b8; cursor: default; }
+  .nav-label { font-weight: 600; color: #1a6984; font-size: 0.9em; }
+  .nav-dots { display: flex; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #e2e8f0; cursor: pointer; transition: background 0.2s; }
+  .dot.active { background: #1a6984; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🤖</div>
+  <div>
+    <h1>Use of AI to Support Your Bidding Capacities</h1>
+    <p>World Café Group Work Results &nbsp;·&nbsp; Partnerships &amp; Resource Mobilization for Development Professionals &nbsp;·&nbsp; June 2026</p>
+  </div>
+</div>
+
+<div class="pipeline">
+  <button class="pipe-btn active" onclick="showStage(0)">🏠 Overview</button>
+  <button class="pipe-btn" onclick="showStage(1)">📡 1. Scanning</button>
+  <button class="pipe-btn" onclick="showStage(2)">📋 2. Analyzing Guidelines</button>
+  <button class="pipe-btn" onclick="showStage(3)">📝 3. Preparing Proposal</button>
+  <button class="pipe-btn" onclick="showStage(4)">⚙️ 4. Implementation</button>
+  <button class="pipe-btn" onclick="showStage(5)">🏁 5. Closure</button>
+  <button class="pipe-btn" onclick="showStage(6)">💡 Key Takeaways</button>
+</div>
+
+<div class="legend">
+  <span class="legend-item leg-human">👤 Human workflow</span>
+  <span class="legend-item leg-ai">🤖 AI can support</span>
+  <span class="legend-item leg-review">✅ Human review required</span>
+</div>
+
+<div class="content">
+
+  <!-- COVER -->
+  <div class="stage-panel active" id="stage-0">
+    <div class="cover-intro">
+      <h2>AI across the Proposal &amp; Project Cycle</h2>
+      <p>This session explored — from the bottom up — how AI could support organisations in development cooperation when responding to calls for proposals. Participants mapped the current human workflow, identified where AI can help, and defined where human review must remain central.</p>
+    </div>
+    <div class="cover-grid">
+      <div class="cover-card" onclick="showStage(1)">
+        <div class="num">1</div>
+        <h3>Scanning for Funding &amp; Financing Opportunities</h3>
+        <p>Networking, subscriptions, donor monitoring</p>
+      </div>
+      <div class="cover-card" onclick="showStage(2)">
+        <div class="num">2</div>
+        <h3>Analyzing Publication Guidelines</h3>
+        <p>Criteria, TORs, eligibility, contract conditions</p>
+      </div>
+      <div class="cover-card" onclick="showStage(3)">
+        <div class="num">3</div>
+        <h3>Preparing a Technical &amp; Financial Proposal</h3>
+        <p>Drafting, budgeting, partner identification</p>
+      </div>
+      <div class="cover-card" onclick="showStage(4)">
+        <div class="num">4</div>
+        <h3>Implementation</h3>
+        <p>Execution, stakeholder engagement, M&amp;E</p>
+      </div>
+      <div class="cover-card" onclick="showStage(5)">
+        <div class="num">5</div>
+        <h3>Project &amp; Contract Closure</h3>
+        <p>Reporting, lessons learned, handover</p>
+      </div>
+      <div class="cover-card" onclick="showStage(6)" style="border-color:#fde68a; background:#fefce8;">
+        <div class="num" style="color:#854d0e;">💡</div>
+        <h3>Key Takeaways</h3>
+        <p>Safeguards, risks, and principles for responsible AI use</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 1 -->
+  <div class="stage-panel" id="stage-1">
+    <div class="stage-header">
+      <div class="stage-num">1</div>
+      <div>
+        <h2>Scanning for Funding &amp; Financing Opportunities</h2>
+        <p>Identifying relevant calls, donors, and partnerships before a bid is launched</p>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="col col-human">
+        <div class="col-label">👤 Human workflow</div>
+        <ul>
+          <li>Networking with donors, partners and sector peers</li>
+          <li>Distinguishing unsolicited from solicited opportunities</li>
+          <li>Subscribing to newsletters, donor websites and funding gazettes</li>
+          <li>Maintaining contact lists and staying updated on donor priorities</li>
+          <li>Building relationships with embassies, ministries and cross-sector actors</li>
+          <li>Senior management assesses strategic fit</li>
+          <li>Staff roles: senior management, compliance, new business development</li>
+        </ul>
+      </div>
+      <div class="col col-ai">
+        <div class="col-label">🤖 AI can support</div>
+        <ul>
+          <li>Scanning and summarising funding opportunities automatically</li>
+          <li>Monitoring donor pages and flagging relevant calls</li>
+          <li>Generating and updating contact databases</li>
+          <li>Summarising TORs and key requirements at speed</li>
+          <li>Use broad parameters — too much specificity limits AI usefulness</li>
+          <li>Time saved: what takes days can be reduced to hours</li>
+        </ul>
+      </div>
+      <div class="col col-review">
+        <div class="col-label">✅ Human review required</div>
+        <ul>
+          <li>Assessing eligibility, expertise match and strategic alignment</li>
+          <li>Deciding when and whether to bid</li>
+          <li>Checking internal capacity to bid and implement</li>
+          <li>All final go/no-go decisions remain with people</li>
+          <li>Do not rely solely on AI — always verify outputs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="stage-panel" id="stage-2">
+    <div class="stage-header">
+      <div class="stage-num">2</div>
+      <div>
+        <h2>Analyzing Publication Guidelines: Criteria, TORs &amp; Contract Conditions</h2>
+        <p>Understanding what the call requires and whether the organisation can respond</p>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="col col-human">
+        <div class="col-label">👤 Human workflow</div>
+        <ul>
+          <li>Reading and analysing the full call document</li>
+          <li>Checking eligibility criteria and organisational relevance</li>
+          <li>Assessing policy and strategic alignment</li>
+          <li>Consulting subject matter experts on technical requirements</li>
+          <li>Legal, finance and admin review of contract conditions</li>
+          <li>Senior management approves decision to proceed</li>
+        </ul>
+      </div>
+      <div class="col col-ai">
+        <div class="col-label">🤖 AI can support</div>
+        <ul>
+          <li>Extracting and summarising key requirements from long documents</li>
+          <li>Comparing eligibility criteria against organisational profile</li>
+          <li>Flagging potential compliance issues or duplicated efforts</li>
+          <li>Translating documents or technical language</li>
+          <li>Automating repetitive reading and cross-referencing tasks</li>
+        </ul>
+      </div>
+      <div class="col col-review">
+        <div class="col-label">✅ Human review required</div>
+        <ul>
+          <li>Final judgement on eligibility and strategic fit remains human</li>
+          <li>AI prompts must be tested — check for loopholes, logic errors and bias</li>
+          <li>Technical and donor-specific language must be validated by experts</li>
+          <li>All AI outputs need human verification before any decisions are made</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div class="stage-panel" id="stage-3">
+    <div class="stage-header">
+      <div class="stage-num">3</div>
+      <div>
+        <h2>Preparing a Technical &amp; Financial Proposal</h2>
+        <p>Drafting the proposal, assembling the team and costing the work</p>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="col col-human">
+        <div class="col-label">👤 Human workflow</div>
+        <ul>
+          <li>Internal consultation on roles and responsibilities</li>
+          <li>Capacity and gap assessment across the team</li>
+          <li>Partner identification, due diligence and costing</li>
+          <li>Risk screening and identification of key assumptions</li>
+          <li>Proposal drafting and narrative development — remains human-led</li>
+          <li>Budget review and validation by finance team</li>
+        </ul>
+      </div>
+      <div class="col col-ai">
+        <div class="col-label">🤖 AI can support</div>
+        <ul>
+          <li>Drafting a work breakdown structure (WBS) with timeframes and activities</li>
+          <li>Suggesting potential partners or sub-contractors based on criteria</li>
+          <li>Generating cost estimate templates and supporting budgeting</li>
+          <li>Structuring and reformulating proposal sections</li>
+          <li>Checking internal consistency of the draft document</li>
+        </ul>
+      </div>
+      <div class="col col-review">
+        <div class="col-label">✅ Human review required</div>
+        <ul>
+          <li>Budget validation must be done by finance staff</li>
+          <li>Risk assessment and key assumptions need human judgement</li>
+          <li>Use a private or organisational AI tool for confidential content</li>
+          <li>Check for repetition, generic content and lack of contextual fit</li>
+          <li>Final proposal sign-off = human only</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 4 -->
+  <div class="stage-panel" id="stage-4">
+    <div class="stage-header">
+      <div class="stage-num">4</div>
+      <div>
+        <h2>Implementation</h2>
+        <p>Delivering the project — managing teams, stakeholders, communications and monitoring</p>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="col col-human">
+        <div class="col-label">👤 Human workflow</div>
+        <ul>
+          <li>Executing the project plan: logistics, staffing, procurement</li>
+          <li>Engaging stakeholders: governments, partners, beneficiaries</li>
+          <li>Establishing MOUs, partnerships and stakeholder mapping</li>
+          <li>Leading communications and knowledge-sharing activities</li>
+          <li>Monitoring and evaluation: progress reviews, reporting, KPIs</li>
+          <li>Managing budgets, coordination plans and operational decisions</li>
+        </ul>
+      </div>
+      <div class="col col-ai">
+        <div class="col-label">🤖 AI can support</div>
+        <ul>
+          <li>Automating progress tracking and KPI dashboards</li>
+          <li>Drafting routine progress reports and meeting summaries</li>
+          <li>Supporting financial tracking and log framework updates</li>
+          <li>Assisting communications and knowledge management teams</li>
+          <li>AI can support most tasks — but always with human review</li>
+        </ul>
+      </div>
+      <div class="col col-review">
+        <div class="col-label">✅ Human review required</div>
+        <ul>
+          <li>All decisions affecting people, beneficiaries and partners = human only</li>
+          <li>Accountability to donors and communities = human only</li>
+          <li>Relationships with all actors must remain human-led</li>
+          <li>We can use AI for everything — but always with human review</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 5 -->
+  <div class="stage-panel" id="stage-5">
+    <div class="stage-header">
+      <div class="stage-num">5</div>
+      <div>
+        <h2>Project &amp; Contract Closure</h2>
+        <p>Closing the project responsibly — reporting, lessons learned and handover</p>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="col col-human">
+        <div class="col-label">👤 Human workflow</div>
+        <ul>
+          <li>Gathering all intermediary and final reports from stakeholders</li>
+          <li>Budget analysis: reviewing overspending and gaps</li>
+          <li>Outcome mapping and sustainability / exit strategy</li>
+          <li>Dissemination plan and success metrics (KPI evaluation)</li>
+          <li>Lessons learned register and institutional memory</li>
+          <li>Internal and external review processes</li>
+        </ul>
+      </div>
+      <div class="col col-ai">
+        <div class="col-label">🤖 AI can support (and automate)</div>
+        <ul>
+          <li>KPI tracking and budget tracking dashboards</li>
+          <li>File organisation and documentation</li>
+          <li>Data visualisation for final reports</li>
+          <li>Generating project completion reports via prompt chaining</li>
+          <li>Producing handover plans from existing documentation</li>
+        </ul>
+      </div>
+      <div class="col col-review">
+        <div class="col-label">✅ Human review required</div>
+        <ul>
+          <li>Validating all AI-generated data and outputs</li>
+          <li>Budget backtracking and financial sign-off</li>
+          <li>Final report review and approval</li>
+          <li>Risks: data privacy and confidentiality breaches</li>
+          <li>Contextual understanding and final accountability = human only</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY TAKEAWAYS -->
+  <div class="stage-panel" id="stage-6">
+    <div class="stage-header">
+      <div class="stage-num">💡</div>
+      <div>
+        <h2>Key Takeaways &amp; Principles for Responsible AI Use</h2>
+        <p>What the group collectively identified as the most important lessons</p>
+      </div>
+    </div>
+    <div class="conclusion-grid">
+      <div class="takeaway-card">
+        <div class="icon">⚡</div>
+        <h4>Where AI adds the most value</h4>
+        <p>Scanning large volumes of information, summarising documents, drafting structured content, tracking progress, and automating repetitive tasks across all stages of the cycle.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="icon">👤</div>
+        <h4>Where humans must remain central</h4>
+        <p>Strategic decisions, relationships with partners and beneficiaries, ethical judgements, compliance with donor rules, final sign-offs, and accountability at every level.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="icon">⚠️</div>
+        <h4>Key risks to manage</h4>
+        <p>Data privacy and confidentiality breaches, AI bias and inaccuracies, generic or contextually wrong outputs, over-reliance on AI without verification, and donor non-compliance.</p>
+      </div>
+      <div class="takeaway-card">
+        <div class="icon">🔐</div>
+        <h4>Practical safeguards</h4>
+        <p>Use private or organisational AI tools for sensitive content. Test prompts carefully. Always have a human validation step. Never feed confidential data into public AI tools.</p>
+      </div>
+      <div class="takeaway-highlight">
+        <h4>The core principle from the group</h4>
+        <p>We can use AI for everything — but always with human review. The goal is not to replace people but to free them from repetitive tasks so they can focus on what only humans can do: building trust, making judgements, and being accountable.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="btn-prev" onclick="navigate(-1)" disabled>← Previous</button>
+  <div class="nav-dots" id="dots"></div>
+  <span class="nav-label" id="nav-label">Overview</span>
+  <button class="nav-btn" id="btn-next" onclick="navigate(1)">Next →</button>
+</div>
+
+<script>
+  const labels = ['Overview','1. Scanning','2. Analyzing Guidelines','3. Preparing Proposal','4. Implementation','5. Closure','Key Takeaways'];
+  let current = 0;
+  const total = 7;
+
+  const dotsEl = document.getElementById('dots');
+  labels.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = () => showStage(i);
+    dotsEl.appendChild(d);
+  });
+
+  function showStage(n) {
+    document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.pipe-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===n));
+    document.getElementById('stage-' + n).classList.add('active');
+    document.querySelectorAll('.pipe-btn')[n].classList.add('active');
+    current = n;
+    document.getElementById('nav-label').textContent = labels[n];
+    document.getElementById('btn-prev').disabled = (n === 0);
+    document.getElementById('btn-next').disabled = (n === total - 1);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function navigate(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < total) showStage(next);
+  }
+</script>
+</body>
+</html>
